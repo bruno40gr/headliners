@@ -1,5 +1,8 @@
 import HomePreview from '../src/next/HomePreview';
 import { HomeDesignFrame } from '../src/next/ReleaseFrames';
+import { loadWebsiteContent } from '../src/lib/websiteContent';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Headliner Music Academy | Rocklin, CA',
@@ -16,6 +19,7 @@ export const metadata = {
   },
 };
 
-export default function Page() {
-  return <HomeDesignFrame><HomePreview /></HomeDesignFrame>;
+export default async function Page() {
+  const content = await loadWebsiteContent();
+  return <HomeDesignFrame><HomePreview content={content} /></HomeDesignFrame>;
 }

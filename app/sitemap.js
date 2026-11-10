@@ -1,6 +1,9 @@
-import { previewPublications } from '../src/next/preview-publications';
+import { loadWebsiteContent } from '../src/lib/websiteContent';
 
-export default function sitemap() {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap() {
+  const { publications: previewPublications } = await loadWebsiteContent();
   const baseUrl = 'https://www.headlinermusicacademy.com';
   const now = new Date();
 

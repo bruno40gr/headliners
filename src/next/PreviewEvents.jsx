@@ -8,7 +8,9 @@ function eventDate(event) {
 }
 
 function eventTime(event) {
+  if (event.allDay) return 'All day';
   const format = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+  if (!event.endsAt) return `${format.format(new Date(event.startsAt))} Pacific`;
   return `${format.format(new Date(event.startsAt))} to ${format.format(new Date(event.endsAt))} Pacific`;
 }
 
@@ -35,10 +37,10 @@ export function EventDetails({ event, onClose }) {
     <button className={styles.dialogClose} onClick={onClose} aria-label="Close event details" autoFocus>Close</button>
     {event.flyerImage ? <a href={event.flyerImage} target="_blank" rel="noreferrer" aria-label={`Open full-size flyer: ${event.title}`}><img className={`${styles.dialogImage} ${styles.flyerImage}`} src={event.flyerImage} alt={event.flyerAlt || event.title} /></a> : event.image && <img className={styles.dialogImage} src={event.image} alt="" />}
     <h2 id="event-dialog-title">{event.title}</h2>
-    {event.startsAt && event.endsAt && <dl className={styles.eventFacts}>
+    {event.startsAt && <dl className={styles.eventFacts}>
       <div><dt>Date</dt><dd>{eventDate(event)}</dd></div>
       <div><dt>Time</dt><dd>{eventTime(event)}</dd></div>
-      <div><dt>Place</dt><dd>Headliner Music Academy<br />2311 Sunset Blvd, Rocklin, CA</dd></div>
+      <div><dt>Place</dt><dd>{event.location || <>Headliner Music Academy<br />2311 Sunset Blvd, Rocklin, CA</>}</dd></div>
     </dl>}
     <p>{event.description}</p>
     {event.action && <p><a href={event.action.href}>{event.action.label}</a></p>}
@@ -53,8 +55,10 @@ function subscribeToMobile(callback) {
 const getMobileSnapshot = () => window.matchMedia('(max-width: 700px)').matches;
 const getServerSnapshot = () => false;
 
-export default function PreviewEvents({ events, onSelect }) {
-  const [month, setMonth] = useState('2026-10');
+export default function PreviewEvents({ events, onSelect, live = false, today = null }) {
+  const academyDate = value => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
+  const currentDate = today || '2026-10-11';
+  const [month, setMonth] = useState(live ? currentDate.slice(0, 7) : '2026-10');
   const [chosenView, setView] = useState(null);
   const mobile = useSyncExternalStore(subscribeToMobile, getMobileSnapshot, getServerSnapshot);
   const view = chosenView ?? (mobile ? 'list' : 'calendar');
@@ -63,9 +67,9 @@ export default function PreviewEvents({ events, onSelect }) {
   const monthIndex = date.getUTCMonth();
   const count = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
   const offset = date.getUTCDay();
-  const monthEvents = events.filter(event => event.startsAt.startsWith(month)).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-  // This is a fixed-date prototype; the initial agenda starts at its preview date.
-  const upcomingEvents = events.filter(event => event.startsAt.slice(0, 10) >= (month === '2026-10' ? '2026-10-11' : `${month}-01`)).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const monthEvents = events.filter(event => academyDate(event.startsAt).startsWith(month)).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const agendaStart = live ? (month === currentDate.slice(0, 7) ? currentDate : `${month}-01`) : (month === '2026-10' ? '2026-10-11' : `${month}-01`);
+  const upcomingEvents = events.filter(event => academyDate(event.startsAt) >= agendaStart).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const visibleEvents = view === 'list' ? upcomingEvents : monthEvents;
   const heading = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
   function changeMonth(direction) { setMonth(new Date(Date.UTC(year, monthIndex + direction, 1)).toISOString().slice(0, 7)); }
@@ -81,7 +85,7 @@ export default function PreviewEvents({ events, onSelect }) {
         {Array.from({ length: Math.ceil((offset + count) / 7) * 7 }, (_, index) => {
           const day = index - offset + 1;
           if (day < 1 || day > count) return <div className={styles.calendarBlank} key={index} aria-hidden="true" />;
-          const dayEvents = monthEvents.filter(event => Number(event.startsAt.slice(8, 10)) === day);
+          const dayEvents = monthEvents.filter(event => Number(academyDate(event.startsAt).slice(8, 10)) === day);
           return <div className={styles.calendarDay} key={index}><span>{day}</span>{dayEvents.map(event => <button className={`${styles.calendarEvent} ${styles[`event${event.style}`]}`} key={event.title} onClick={() => onSelect(event)} aria-label={`${event.title}, ${eventDate(event)}, ${eventTime(event)}`}><span className={styles.calendarEventTitle}>{event.title}<small>{new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }).format(new Date(event.startsAt))}</small></span><span className={styles.calendarDot} aria-hidden="true">●</span></button>)}</div>;
         })}
       </div>

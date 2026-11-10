@@ -26,7 +26,7 @@ test('only the dated showcase appears in the calendar', () => {
 test('flyer details support full-size artwork and optional event facts', () => {
   const details = readFileSync(new URL('../src/next/PreviewEvents.jsx', import.meta.url), 'utf8');
   assert.ok(details.includes('Open full-size flyer:'));
-  assert.ok(details.includes('event.startsAt && event.endsAt && <dl'));
+  assert.ok(details.includes('event.startsAt && <dl'));
   assert.ok(!details.includes('Fictional event for this preview'));
   assert.ok(details.includes('onCancel={(e) =>'));
   assert.ok(!details.includes('onClose={onClose}'));

@@ -1,10 +1,13 @@
 import { notFound } from 'next/navigation';
 import HomePreview from '../../../src/next/HomePreview';
 import { HomeDesignFrame } from '../../../src/next/ReleaseFrames';
-import { previewPublications } from '../../../src/next/preview-publications';
+import { loadWebsiteContent } from '../../../src/lib/websiteContent';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  const { publications: previewPublications } = await loadWebsiteContent();
   const publication = previewPublications.find(item => item.slug === slug);
   if (!publication) notFound();
   const path = `/publications/${slug}`;
@@ -23,12 +26,10 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export function generateStaticParams() {
-  return previewPublications.map(({ slug }) => ({ slug }));
-}
-
 export default async function PublicationPage({ params }) {
   const { slug } = await params;
+  const content = await loadWebsiteContent();
+  const previewPublications = content.publications;
   if (!previewPublications.some(publication => publication.slug === slug)) notFound();
-  return <HomeDesignFrame><HomePreview publicationSlug={slug} /></HomeDesignFrame>;
+  return <HomeDesignFrame><HomePreview publicationSlug={slug} content={content} /></HomeDesignFrame>;
 }

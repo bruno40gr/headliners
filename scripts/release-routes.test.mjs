@@ -5,7 +5,7 @@ import { sitePath } from '../src/next/sitePaths.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const routes = [
-  ['/', '/home-preview', 'app/page.js', '<HomePreview />'],
+  ['/', '/home-preview', 'app/page.js', '<HomePreview content={content} />'],
   ['/tiny-keys', '/home-preview/tiny-keys', 'app/tiny-keys/page.js', 'program="tiny-keys"'],
   ['/little-rockers', '/home-preview/little-rockers', 'app/little-rockers/page.js', 'program="little-rockers"'],
   ['/programs/band', '/home-preview/band', 'app/programs/band/page.js', '<BandPreviewRoute />'],

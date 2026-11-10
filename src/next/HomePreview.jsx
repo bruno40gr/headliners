@@ -11,10 +11,10 @@ import { useNextNavigate } from './useNextNavigate';
 import { useSitePath } from './useSitePath';
 import styles from './home-preview.module.css';
 import PreviewEvents, { EventDetails } from './PreviewEvents';
-import { previewPublications, publicationMetadata } from './preview-publications';
+import { previewPublications as localPublications, publicationMetadata } from './preview-publications';
 import PreviewReviews from './PreviewReviews';
 import PreviewCommunityEmbeds from './PreviewCommunityEmbeds';
-import { bulletinPosters as posters, bulletinEvents } from './bulletin-posters';
+import { bulletinPosters as localPosters, bulletinEvents as localEvents } from './bulletin-posters';
 import PublicationBody from './PublicationBody';
 
 const cloud = 'https://res.cloudinary.com/diy08lj9x/image/upload';
@@ -63,7 +63,10 @@ function renderMetadata(item, label, story = false) {
   </div>;
 }
 
-export default function HomePreview({ publicationSlug = null }) {
+export default function HomePreview({ publicationSlug = null, content = null }) {
+  const previewPublications = content?.publications ?? localPublications;
+  const posters = content?.posters ?? localPosters;
+  const bulletinEvents = content?.events ?? localEvents;
   const navigateTo = useNextNavigate();
   const sitePath = useSitePath();
   const navigate = path => navigateTo(sitePath(path));
@@ -88,6 +91,7 @@ export default function HomePreview({ publicationSlug = null }) {
   function browsePosters(direction) {
     const grid = posterGrid.current;
     if (!grid) return;
+    if (!grid?.firstElementChild) return;
     const step = grid.firstElementChild.offsetWidth + parseFloat(getComputedStyle(grid).gap);
     grid.scrollBy({ left: direction * step, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
@@ -141,7 +145,7 @@ export default function HomePreview({ publicationSlug = null }) {
 
           <section className={styles.section} aria-labelledby="around-title">
             <div className={`${styles.sectionHeading} ${styles.editorialHeading}`}><h2 id="around-title" className={styles.homeSectionTitle}>Around Headliner</h2></div>
-            <div className={styles.storyGrid}>
+            {previewPublications.length ? <div className={styles.storyGrid}>
               <Link href={sitePath(`/publications/${previewPublications[0].slug}`)} className={styles.leadStory}>
                 <img src={previewPublications[0].image} alt={previewPublications[0].alt} loading="lazy" />
                 <div className={styles.leadStoryCopy}>{renderMetadata(previewPublications[0], previewPublications[0].category, true)}<h3>{previewPublications[0].title}</h3>
@@ -150,7 +154,7 @@ export default function HomePreview({ publicationSlug = null }) {
               <div className={styles.sideStories}>
                 {previewPublications.slice(1).map(story => <Link key={story.slug} href={sitePath(`/publications/${story.slug}`)} className={styles.smallStory}><img src={story.image} alt={story.alt} loading="lazy" /><div>{renderMetadata(story, story.category, true)}<h3>{story.title}</h3><p>{story.excerpt}</p></div></Link>)}
               </div>
-            </div>
+            </div> : <p>Stories from Headliner will appear here soon.</p>}
           </section>
 
           <section className={styles.section} aria-labelledby="board-title">
@@ -170,7 +174,7 @@ export default function HomePreview({ publicationSlug = null }) {
 
           <section id="events" className={`${styles.section} ${styles.events}`} aria-labelledby="events-title">
             <div className={styles.eventsIntro}><h2 id="events-title" className={styles.homeSectionTitle}>Upcoming events</h2></div>
-            <PreviewEvents events={bulletinEvents} onSelect={setSelectedEvent} />
+            <PreviewEvents events={bulletinEvents} onSelect={setSelectedEvent} live={content?.live} today={content?.today} />
           </section>
 
           <section className={styles.section} aria-labelledby="community-title">
