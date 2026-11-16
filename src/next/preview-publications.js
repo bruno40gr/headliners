@@ -24,6 +24,52 @@ export function publicationMetadata(item, label) {
 // Dates and credits remain absent until explicitly supplied by an editor.
 export const previewPublications = [
   {
+    id: 'cross-roads-student-showcase-2026',
+    slug: 'student-showcase-at-cross-roads-pizza',
+    publishedAt: '2026-11-13',
+    category: 'Performances',
+    title: 'Anomaly Syndrome’s first show at Cross Roads Pizza',
+    excerpt: 'Their first set ran through Nirvana and Paramore covers and a few songs of their own, on a night that also featured our younger students and familiar faces.',
+    image: `${cloud}/v1794837097/ddc5e68a-3d0b-4f5c-b0b6-ca780e54c12a.png`,
+    alt: 'A student sings and plays bass with the band at Cross Roads Pizza',
+    body: [
+      { id: 'debut', type: 'paragraph', text: 'Anomaly Syndrome played their first show at Cross Roads Pizza on Friday, November 13. Their set ran through Nirvana and Paramore covers and a few songs they wrote themselves.' },
+      { id: 'room', type: 'paragraph', text: 'It was their first time playing out, and the room stayed with them from the first song.' },
+      { id: 'lineup', type: 'paragraph', text: 'The night had room for the students who have been playing a while and the ones just getting started. Leif Bryant opened, then Owen and Madi Thompson. Londyn Morris and Samme Foss kept the room going, and Bre and Faith sang together before Anomaly Syndrome closed it out.' },
+      { id: 'nerves', type: 'paragraph', text: 'It takes some nerve to play your first show. Every student who got up on that stage had a room full of families behind them.' },
+      { id: 'venue', type: 'paragraph', text: 'Thank you to Cross Roads Pizza for hosting us again, and to the families who filled the tables.' },
+      { id: 'next', type: 'paragraph', text: 'Our next showcase is January 15 at Cross Roads Pizza. All levels are welcome. Sign up at the front desk or call (916) 435-1300.' },
+      { id: 'singers', type: 'image', src: `${cloud}/v1794836973/cddaa78a-9e2c-4c22-aa65-e8165fb39c7f.png`, alt: 'Two students sing and play guitar at Cross Roads Pizza' },
+      { id: 'guitar', type: 'image', src: `${cloud}/v1794837029/2a7f7aea-cd61-4a12-8cb3-d884c6d359cf.png`, alt: 'A student plays acoustic guitar while another sings at Cross Roads Pizza' },
+    ],
+    source: {
+      label: 'Watch Anomaly Syndrome’s first set',
+      url: 'https://res.cloudinary.com/diy08lj9x/video/upload/v1794839880/PXL_20261114_042014223_tmxh94.mp4',
+    },
+  },
+  {
+    id: 'grand-opening-2026',
+    slug: 'our-doors-are-officially-open',
+    publishedAt: '2026-11-06',
+    category: 'In the community',
+    title: 'Our doors are officially open',
+    excerpt: 'We cut the ribbon with the Rocklin Chamber of Commerce on Friday, November 6, then spent the evening with friends, family, and live music.',
+    image: `${cloud}/c_crop,h_520,w_1040,x_32,y_30/v1792683210/ef577d7e-7893-4d54-9891-bb7231b64d1b.png`,
+    alt: 'The Headliner Music Academy sign lit up above the front doors at night',
+    body: [
+      { id: 'ribbon', type: 'paragraph', text: 'We cut the ribbon at 2311 Sunset Blvd on Friday, November 6, with the Rocklin Chamber of Commerce. Thank you to the Chamber for welcoming us to Rocklin.' },
+      { id: 'evening', type: 'paragraph', text: 'Friends and family came for the 3 PM ribbon cutting and stayed through the evening. We served cocktails and finger food at 5, and the live music started at the same time.' },
+      { id: 'performers', type: 'paragraph', text: 'Sunkast, Traktion, Londyn, AJ, and Samme all played. Thank you to every performer, and to the friends and families who filled the room.' },
+      { id: 'doors', type: 'paragraph', text: 'We are excited to officially open our doors. The space is set up for lessons, band rehearsals, recording, and the shows our students work toward.' },
+      { id: 'visit', type: 'paragraph', text: 'Come by and say hello, or call the front desk at (916) 435-1300 to book a lesson.' },
+      { id: 'flyer', type: 'image', src: `${cloud}/c_crop,h_1046,w_1104,g_north/v1792683210/ef577d7e-7893-4d54-9891-bb7231b64d1b.png`, alt: 'Grand opening flyer with the ribbon cutting at 3 PM, cocktails and finger food at 5 PM, and live music at 5 PM', caption: 'The flyer for our grand opening on November 6.' },
+    ],
+    source: {
+      label: 'Watch the reel from opening night on Instagram',
+      url: 'https://www.instagram.com/reel/Dfik7NKpjZd/',
+    },
+  },
+  {
     id: 'shadys-coffee-performance',
     slug: 'student-performances-at-shadys-coffee',
     publishedAt: '2026-10-17',

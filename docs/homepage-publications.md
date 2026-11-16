@@ -1,6 +1,6 @@
 # Around Headliner content contract
 
-The three real articles in `src/next/preview-publications.js` are local records,
+The five real articles in `src/next/preview-publications.js` are local records,
 not a connected CMS. `HomePreview` uses their summaries for cards, and
 `PublicationBody` renders their body blocks. The route derives article metadata
 and static slugs from the same records.
@@ -34,3 +34,10 @@ admin UI, or publishing connection has been created.
   and embed eligibility have not been confirmed.
 - Student names are reproduced from the supplied lineup. Confirm applicable
   name/photo publication permissions before production release.
+- The grand opening story uses a Cloudinary crop of the supplied flyer for the
+  cover photo. The crop removes the phone screenshot controls at the bottom of
+  the original image; the flyer itself keeps its printed date.
+- The January 15 showcase uses the supplied flyer (Friday, January 15, 6:30 to 9:30 PM at Cross Roads Pizza & Pub) and appears on the board and the calendar.
+- The Anomaly Syndrome story links to the supplied performance video in its original HEVC format. Cloudinary blocks unsigned derived videos on this account, so the file is not transcoded.
+- Published website content now comes from the studio feed. These local records
+  are the fallback used when `WEBSITE_CONTENT_API_URL` is not set.

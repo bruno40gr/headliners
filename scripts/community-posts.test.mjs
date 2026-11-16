@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { communityPosts } from '../src/next/community-posts.js';
 
-test('community feed contains the five approved posts without tracking parameters', () => {
-  assert.equal(communityPosts.length, 5);
-  assert.equal(new Set(communityPosts.map(post => post.id)).size, 5);
-  assert.deepEqual(communityPosts.slice(0, 2).map(post => post.url), [
+test('community feed contains the six approved posts without tracking parameters', () => {
+  assert.equal(communityPosts.length, 6);
+  assert.equal(new Set(communityPosts.map(post => post.id)).size, 6);
+  assert.deepEqual(communityPosts.slice(0, 3).map(post => post.url), [
+    'https://www.instagram.com/reel/Dfik7NKpjZd/',
     'https://www.instagram.com/p/DeVpesZpFMk/',
     'https://www.instagram.com/reel/Dd-WaIrJzTN/',
   ]);
