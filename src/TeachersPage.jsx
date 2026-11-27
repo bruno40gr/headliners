@@ -243,7 +243,7 @@ function TeacherModal({ teacher, onClose, onBook }) {
           <X size={18} color={C.espresso} />
         </button>
 
-        <div className="tm-layout" style={{ display: "flex", width: "100%", minHeight: 0, flex: 1 }}>
+        <div className="tm-layout" style={{ display: "flex", width: "100%", minHeight: 0, flex: 1, height: teacher.video ? "min(88vh, 720px)" : undefined }}>
           {/* Photo */}
           <div className={`tm-photo${teacher.video ? ' tm-video' : ''}`} style={{ flex: "0 0 40%", position: "relative", background: C.espresso }}>
             {teacher.video && !videoError ? (
@@ -258,7 +258,7 @@ function TeacherModal({ teacher, onClose, onBook }) {
                   preload="none"
                   aria-label={`Meet ${teacher.name}`}
                   onError={() => setVideoError(true)}
-                  style={{ width: "100%", height: "100%", display: "block", objectFit: "contain", aspectRatio: "9 / 16" }}
+                  style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", objectFit: "cover" }}
                 />
               </>
             ) : <img
@@ -314,7 +314,7 @@ function TeacherModal({ teacher, onClose, onBook }) {
             </p>
 
             {/* Highlights */}
-            <div style={{ marginTop: "auto" }}>
+            <div>
               <p style={{
                 fontFamily: "'DM Sans', sans-serif", fontSize: 10,
                 fontWeight: 800, letterSpacing: "0.2em", textTransform: "none",
@@ -340,12 +340,12 @@ function TeacherModal({ teacher, onClose, onBook }) {
                 ))}
               </div>
             </div>
+            <div className="tm-booking" style={{ marginTop: 28, flexShrink: 0 }}>
+              <button type="button" className="tm-book-button" onClick={onBook}>
+                Book a time with {teacher.name} <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="tm-booking" style={{ flexShrink: 0, padding: "16px 24px", borderTop: `1px solid ${C.border}`, background: C.white, display: "flex", justifyContent: "flex-end" }}>
-          <button type="button" className="tm-book-button" onClick={onBook}>
-            Book a time with {teacher.name} <ArrowRight size={18} aria-hidden="true" />
-          </button>
         </div>
       </div>
 
@@ -368,7 +368,7 @@ function TeacherModal({ teacher, onClose, onBook }) {
         @media (max-width: 640px) {
           .tm-backdrop { padding: 0 !important; }
           .tm-dialog { border-radius: 0 !important; height: 100dvh; max-height: 100dvh !important; }
-          .tm-layout { flex-direction: column !important; overflow-y: auto; }
+          .tm-layout { flex-direction: column !important; overflow-y: auto; height: auto !important; }
           .tm-photo  { flex: 0 0 280px !important; }
           .tm-photo.tm-video { flex: 0 0 auto !important; height: min(62dvh, 560px); }
           .tm-content { padding: 28px 24px !important; overflow: visible !important; flex: 0 0 auto !important; }

@@ -27,13 +27,19 @@ try {
     assert.equal(video.muted, true);
     assert.equal(video.inline, true);
     assert.equal(video.controls, true);
-    assert.equal(video.fit, 'contain');
+    assert.equal(video.fit, 'cover');
     assert.match(video.src, /Drew_Guitar_Reel_mmuwzm.mp4/);
     await page.waitForFunction(() => {
       const video = document.querySelector('.tm-dialog video');
       return video && !video.paused && video.currentTime > 0;
     }, { timeout: 20000 });
     assert.equal(await page.$('.tm-play'), null, 'No click-to-play overlay');
+    assert.ok(await page.$('.tm-content .tm-booking'), 'CTA belongs below the profile text');
+    if (width > 640) {
+      const heights = await page.evaluate(() => ({ video: document.querySelector('video').getBoundingClientRect().height, dialog: document.querySelector('.tm-dialog').getBoundingClientRect().height }));
+      assert.ok(Math.abs(heights.video - heights.dialog) < 2, 'Video fills the full modal height');
+    }
+    await page.$eval('.tm-book-button', el => el.scrollIntoView({ block: 'center' }));
     const bounds = await page.$eval('.tm-book-button', el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, right: r.right, text: el.textContent }; });
     assert.match(bounds.text, /Book a time with Drew/);
     assert.ok(bounds.top >= 0 && bounds.bottom <= 900 && bounds.right <= width);
