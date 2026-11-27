@@ -37,6 +37,8 @@ const TEACHERS = [
     id: "3",
     name: "Drew",
     instruments: "Bass, Brass, Guitar, Piano, Bands",
+    video: "https://res.cloudinary.com/diy08lj9x/video/upload/f_mp4,q_auto/v1795819748/Drew_Guitar_Reel_mmuwzm.mp4",
+    videoPoster: "https://res.cloudinary.com/diy08lj9x/video/upload/so_0,f_jpg/v1795819748/Drew_Guitar_Reel_mmuwzm.jpg",
     photo: "https://res.cloudinary.com/diy08lj9x/image/upload/v1781563497/drew_mgkx8d.jpg",
     bio: "Drew has been playing Brass for around six years and has never backed down from a musical challenge. He practices constantly — and even better, practices with his friends. His taste runs everywhere from Metal to Jazz to Classical, and what ties it all together is a genuine desire to learn every genre from the inside out. He brings that same curiosity and drive into everything he teaches.",
     highlights: ["Brass, Guitar & Piano", "Metal · Jazz · Classical", "Band Program"],
@@ -158,28 +160,42 @@ const Eyebrow = ({ children, color = C.teal }) => (
 );
 
 // ── Modal ─────────────────────────────────────────────────────────────────────
-function TeacherModal({ teacher, onClose }) {
+function TeacherModal({ teacher, onClose, onBook }) {
   const modalRef = useRef(null);
+  const [videoError, setVideoError] = useState(false);
 
   useEffect(() => {
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    modalRef.current?.querySelector('button')?.focus();
     const handleClick = (e) => {
       if (modalRef.current && !modalRef.current.contains(e.target)) onClose();
     };
-    const handleKey = (e) => { if (e.key === "Escape") onClose(); };
+    const handleKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab") {
+        const items = [...modalRef.current.querySelectorAll('button, a[href], video[controls], [tabindex="0"]')];
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
+    };
     document.addEventListener("mousedown", handleClick);
     document.addEventListener("keydown", handleKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("mousedown", handleClick);
       document.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
     };
   }, [onClose]);
 
   if (!teacher) return null;
 
   return (
-    <div style={{
+    <div className="tm-backdrop" style={{
       position: "fixed", inset: 0,
       background: "rgba(26,19,15,0.65)",
       backdropFilter: "blur(10px)",
@@ -190,6 +206,10 @@ function TeacherModal({ teacher, onClose }) {
     }}>
       <div
         ref={modalRef}
+        className="tm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="teacher-profile-name"
         style={{
           background: C.white,
           borderRadius: 24,
@@ -198,6 +218,7 @@ function TeacherModal({ teacher, onClose }) {
           maxHeight: "88vh",
           overflow: "hidden",
           display: "flex",
+          flexDirection: "column",
           boxShadow: "0 32px 80px rgba(0,0,0,0.22)",
           animation: "modalIn 0.35s cubic-bezier(0.16,1,0.3,1) both",
           position: "relative",
@@ -206,6 +227,7 @@ function TeacherModal({ teacher, onClose }) {
         {/* Close */}
         <button
           onClick={onClose}
+          aria-label="Close teacher profile"
           style={{
             position: "absolute", top: 20, right: 20, zIndex: 10,
             background: C.white, border: "none", borderRadius: "50%",
@@ -221,23 +243,39 @@ function TeacherModal({ teacher, onClose }) {
           <X size={18} color={C.espresso} />
         </button>
 
-        <div className="tm-layout" style={{ display: "flex", width: "100%", minHeight: 0 }}>
+        <div className="tm-layout" style={{ display: "flex", width: "100%", minHeight: 0, flex: 1 }}>
           {/* Photo */}
-          <div className="tm-photo" style={{ flex: "0 0 40%", position: "relative" }}>
-            <img
+          <div className={`tm-photo${teacher.video ? ' tm-video' : ''}`} style={{ flex: "0 0 40%", position: "relative", background: C.espresso }}>
+            {teacher.video && !videoError ? (
+              <>
+                <video
+                  src={teacher.video}
+                  poster={teacher.videoPoster || teacher.photo}
+                  controls
+                  autoPlay
+                  muted
+                  playsInline
+                  preload="none"
+                  aria-label={`Meet ${teacher.name}`}
+                  onError={() => setVideoError(true)}
+                  style={{ width: "100%", height: "100%", display: "block", objectFit: "contain", aspectRatio: "9 / 16" }}
+                />
+              </>
+            ) : <img
               src={teacher.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(teacher.name)}&size=600&background=1a130f&color=ffffff&bold=true&font-size=0.4`}
               alt={teacher.name}
               style={{
                 width: "100%", height: "100%", objectFit: "cover", display: "block",
               }}
-            />
+            />}
+            {videoError && <p role="status" style={{ position: "absolute", bottom: 12, left: 16, right: 16, background: C.espresso, color: C.white, padding: 12, fontSize: 13 }}>Video couldn’t load. You can still read the profile or request a lesson.</p>}
             {/* Bottom gradient */}
-            <div style={{
+            {!teacher.video && <div style={{
               position: "absolute", bottom: 0, left: 0, right: 0, height: 120,
               background: "linear-gradient(to top, rgba(26,19,15,0.55), transparent)",
-            }} />
+            }} />}
             {/* Instrument tag on photo */}
-            <div style={{
+            {!teacher.video && <div style={{
               position: "absolute", bottom: 24, left: 24,
               display: "flex", alignItems: "center", gap: 7,
             }}>
@@ -249,7 +287,7 @@ function TeacherModal({ teacher, onClose }) {
               }}>
                 {teacher.instruments}
               </span>
-            </div>
+            </div>}
           </div>
 
           {/* Content */}
@@ -257,7 +295,7 @@ function TeacherModal({ teacher, onClose }) {
             flex: 1, padding: "48px 44px",
             overflowY: "auto", display: "flex", flexDirection: "column",
           }}>
-            <h2 style={{
+            <h2 id="teacher-profile-name" style={{
               fontFamily: "'Baloo 2', sans-serif", fontWeight: 800,
               fontSize: "clamp(1.8rem, 3vw, 2.4rem)",
               color: C.espresso, margin: "0 0 24px", lineHeight: 1,
@@ -265,6 +303,8 @@ function TeacherModal({ teacher, onClose }) {
             }}>
               {teacher.name}
             </h2>
+
+            <p style={{ color: C.teal, fontWeight: 700, fontSize: 14, margin: "0 0 20px" }}>{teacher.instruments}</p>
 
             <p style={{
               fontFamily: "'DM Sans', sans-serif", fontSize: 16,
@@ -302,9 +342,21 @@ function TeacherModal({ teacher, onClose }) {
             </div>
           </div>
         </div>
+        <div className="tm-booking" style={{ flexShrink: 0, padding: "16px 24px", borderTop: `1px solid ${C.border}`, background: C.white, display: "flex", justifyContent: "flex-end" }}>
+          <button type="button" className="tm-book-button" onClick={onBook}>
+            Book a time with {teacher.name} <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <style>{`
+        .tm-book-button {
+          display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+          border: 0; border-radius: 999px; padding: 16px 24px; cursor: pointer;
+          background: ${C.crimson}; color: white; font: 700 15px 'DM Sans', sans-serif;
+        }
+        .tm-book-button:hover { background: #CC0036; }
+        .tm-dialog button:focus-visible { outline: 3px solid ${C.teal}; outline-offset: 3px; }
         @keyframes backdropIn {
           from { opacity: 0; }
           to   { opacity: 1; }
@@ -314,9 +366,14 @@ function TeacherModal({ teacher, onClose }) {
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
         @media (max-width: 640px) {
-          .tm-layout { flex-direction: column !important; }
+          .tm-backdrop { padding: 0 !important; }
+          .tm-dialog { border-radius: 0 !important; height: 100dvh; max-height: 100dvh !important; }
+          .tm-layout { flex-direction: column !important; overflow-y: auto; }
           .tm-photo  { flex: 0 0 280px !important; }
-          .tm-content { padding: 28px 24px !important; }
+          .tm-photo.tm-video { flex: 0 0 auto !important; height: min(62dvh, 560px); }
+          .tm-content { padding: 28px 24px !important; overflow: visible !important; flex: 0 0 auto !important; }
+          .tm-booking { padding-bottom: max(16px, env(safe-area-inset-bottom)) !important; }
+          .tm-book-button { width: 100%; }
         }
       `}</style>
     </div>
@@ -330,6 +387,10 @@ function TeacherCard({ teacher, onClick }) {
   return (
     <div
       onClick={() => onClick(teacher)}
+      role="button"
+      tabIndex={0}
+      aria-label={`Meet ${teacher.name}`}
+      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(teacher); } }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{ cursor: "pointer" }}
@@ -513,7 +574,7 @@ export default function TeachersPage({ setPath, onRequestLessons }) {
       <section style={{ padding: "80px 40px 100px", maxWidth: 1160, margin: "0 auto" }}>
         <div className="tp-grid">
           {TEACHERS.map(t => (
-            <TeacherCard key={t.id} teacher={t} onClick={setSelected} />
+            <TeacherCard key={t.name} teacher={t} onClick={setSelected} />
           ))}
         </div>
       </section>
@@ -662,7 +723,10 @@ export default function TeachersPage({ setPath, onRequestLessons }) {
 
       {/* Modal */}
       {selected && (
-        <TeacherModal teacher={selected} onClose={() => setSelected(null)} />
+        <TeacherModal teacher={selected} onClose={() => setSelected(null)} onBook={() => {
+          setSelected(null);
+          onRequestLessons?.("");
+        }} />
       )}
     </div>
   );
