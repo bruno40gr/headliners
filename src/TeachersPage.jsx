@@ -55,6 +55,8 @@ const TEACHERS = [
     id: "6",
     name: "Marshall",
     instruments: "Drums, Bass, Bands",
+    video: "https://res.cloudinary.com/diy08lj9x/video/upload/f_mp4,q_auto/v1795820588/Marshall_Bass_Reel_xwf36u.mp4",
+    videoPoster: "https://res.cloudinary.com/diy08lj9x/video/upload/so_0,f_jpg/v1795820588/Marshall_Bass_Reel_xwf36u.jpg",
     photo: "https://res.cloudinary.com/diy08lj9x/image/upload/v1781563500/marshall_qjlobv.jpg",
     bio: "Marshall has been part of the Headliner family for over a decade, bringing serious percussion credentials and a love for all kinds of music. They were a founding member of the West Park High School marching band and served as percussion captain for three of their four years there, marching center snare. Outside of music, Marshall is into drawing, painting, and baking — and brings that same creative energy to every lesson.",
     highlights: ["10 Years at Headliner", "Percussion Captain, West Park HS", "Drums & Bass Guitar"],

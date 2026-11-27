@@ -5,6 +5,7 @@ const base = process.env.TEACHER_TEST_URL || 'http://localhost:3231';
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
 const browser = await puppeteer.launch({ headless: true });
 try {
+  for (const [name, filename] of [['Drew', 'Drew_Guitar_Reel_mmuwzm.mp4'], ['Marshall', 'Marshall_Bass_Reel_xwf36u.mp4']]) {
   for (const width of [390, 1440]) {
     const page = await browser.newPage();
     await page.setViewport({ width, height: 900 });
@@ -19,7 +20,7 @@ try {
     });
     await page.goto(`${base}/teachers`, { waitUntil: 'networkidle0' });
     assert.equal(videoRequests.length, 0, 'Teacher grid must not load videos');
-    await page.click('[aria-label="Meet Drew"]');
+    await page.click(`[aria-label="Meet ${name}"]`);
     await page.waitForSelector('[role="dialog"] video');
     const video = await page.$eval('video', el => ({ preload: el.preload, autoplay: el.autoplay, muted: el.muted, inline: el.playsInline, controls: el.controls, fit: getComputedStyle(el).objectFit, src: el.src }));
     assert.equal(video.preload, 'none');
@@ -28,7 +29,7 @@ try {
     assert.equal(video.inline, true);
     assert.equal(video.controls, true);
     assert.equal(video.fit, 'cover');
-    assert.match(video.src, /Drew_Guitar_Reel_mmuwzm.mp4/);
+    assert.ok(video.src.endsWith(filename));
     await page.waitForFunction(() => {
       const video = document.querySelector('.tm-dialog video');
       return video && !video.paused && video.currentTime > 0;
@@ -41,17 +42,18 @@ try {
     }
     await page.$eval('.tm-book-button', el => el.scrollIntoView({ block: 'center' }));
     const bounds = await page.$eval('.tm-book-button', el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, right: r.right, text: el.textContent }; });
-    assert.match(bounds.text, /Book a time with Drew/);
+    assert.ok(bounds.text.includes(`Book a time with ${name}`));
     assert.ok(bounds.top >= 0 && bounds.bottom <= 900 && bounds.right <= width);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.screenshot({ path: `/tmp/headliner-teacher-video-${width}.png` });
+    await page.screenshot({ path: `/tmp/headliner-teacher-video-${name}-${width}.png` });
     await page.click('.tm-book-button');
     await page.waitForFunction(() => !document.querySelector('.tm-dialog') && document.querySelector('input'));
     assert.equal(await page.$('video'), null, 'Video unmounts before normal booking');
     assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden', 'Booking retains its scroll lock');
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);
-    console.log(`PASS ${width}: portrait video, muted autoplay, visible CTA, normal booking, no submissions`);
+    console.log(`PASS ${name} ${width}: portrait video, muted autoplay, visible CTA, normal booking, no submissions`);
     await page.close();
+  }
   }
 } finally { await browser.close(); }
